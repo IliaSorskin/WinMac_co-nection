@@ -1,0 +1,7 @@
+# Веб-сервис «Связь». Версии зафиксированы; setup-web сохраняет полный список в requirements.lock.txt
+starlette==1.7.0
+uvicorn[standard]==0.54.0
+cryptography==50.0.1
+psutil==7.2.2
+Pillow==13.0.0
+numpy==2.5.3

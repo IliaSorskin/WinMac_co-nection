@@ -1,0 +1,8 @@
+{
+  "name": "svyaz-web-client",
+  "private": true,
+  "description": "Только для пересборки клиента: npm install && npm run build. Готовая сборка уже лежит в web/dist.",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "react": "19.2.8", "react-dom": "19.2.8" },
+  "devDependencies": { "esbuild": "0.28.2", "typescript": "6.0.3" }
+}

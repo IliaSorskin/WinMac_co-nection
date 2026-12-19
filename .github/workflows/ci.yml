@@ -1,0 +1,80 @@
+# Автоматическая проверка на Windows, macOS и Linux при каждом обновлении кода.
+# Проверяет установку зависимостей, 55 модульных и интеграционных тестов, сборку клиента
+# и сквозной сценарий в двух контекстах Chrome (тестовые камера и микрофон браузера,
+# тестовые двигатели речи). Реальные Whisper, Ollama и физические устройства здесь не участвуют.
+name: Проверка
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: Тесты · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Зависимости веб-сервиса
+        run: python -m pip install -r requirements-web.txt playwright
+      - name: Модульные и интеграционные тесты
+        env:
+          PYTHONPATH: server
+          PYTHONIOENCODING: utf-8
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Лаунчер стартует и отвечает
+        shell: bash
+        env:
+          PYTHONPATH: server
+          PYTHONIOENCODING: utf-8
+        run: |
+          python -m svyaz --demo --no-browser --no-speech --port 8455 > launcher.log 2>&1 &
+          for i in $(seq 1 40); do curl -sf http://localhost:8455/health && break; sleep 0.5; done
+          curl -sf http://localhost:8455/health
+          curl -sf http://localhost:8455/ | grep -q "Связь"
+      - name: Сертификаты для режима LAN
+        env:
+          PYTHONPATH: server
+        run: python -c "from pathlib import Path; from svyaz.certs import ensure_server_cert, fingerprint; ensure_server_cert(Path('ci-certs'), ['127.0.0.1'], ['localhost']); print(fingerprint(Path('ci-certs/ca.crt')))"
+      - name: Браузер Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Сквозной сценарий в двух окнах браузера
+        shell: bash
+        env:
+          PYTHONPATH: server
+          PYTHONIOENCODING: utf-8
+        run: |
+          python tests/dev_server.py 8443 > dev.log 2>&1 &
+          for i in $(seq 1 40); do curl -sf http://localhost:8443/health && break; sleep 0.5; done
+          SECRET=$(python -c "import os,tempfile;print(open(os.path.join(tempfile.gettempdir(),'svyaz_secret')).read())")
+          mkdir -p shots
+          python tests/e2e_browser.py http://localhost:8443 "$SECRET" shots
+      - name: Снимки интерфейса
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ matrix.os }}
+          path: shots/
+          if-no-files-found: ignore
+
+  client:
+    name: Сборка клиента
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Сборка и проверка типов
+        working-directory: web
+        run: |
+          npm install --no-audit --no-fund
+          npx tsc -p tsconfig.json
+          node build.mjs

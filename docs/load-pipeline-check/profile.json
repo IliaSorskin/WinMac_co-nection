@@ -1,0 +1,43 @@
+{
+  "ramp_pairs_per_s": 1.0,
+  "stabilize_s": 5.0,
+  "measure_s": 15.0,
+  "confirm_s": 1800,
+  "repeats": 3,
+  "chat_interval_s": 15,
+  "chat_bytes": [
+    100,
+    300
+  ],
+  "image_interval_s": 120,
+  "image_bytes": 262144,
+  "video": {
+    "width": 640,
+    "height": 480,
+    "fps": 15,
+    "max_kbps": 800
+  },
+  "speech_cycle_s": 60,
+  "speech_doctor_s": 24,
+  "speech_patient_s": 24,
+  "speech_overlap_s": 6,
+  "seed": 20261218,
+  "thresholds": {
+    "connect_p95_s": 2.0,
+    "media_first_p95_s": 5.0,
+    "chat_p95_ms": 500.0,
+    "unexpected_error_rate": 0.01,
+    "rtp_loss_max": 0.02,
+    "rtt_p95_ms": 200.0,
+    "fps_min": 12.0,
+    "fps_ok_share": 0.95,
+    "freeze_max_s": 2.0,
+    "face_rps_min": 6.0,
+    "face_ok_share": 0.95,
+    "face_latency_p95_ms": 500.0,
+    "transcript_p95_s": 10.0,
+    "transcript_match_min": 0.98,
+    "queue_growth_max_s": 1.0,
+    "queue_drain_s": 30.0
+  }
+}

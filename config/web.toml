@@ -1,0 +1,63 @@
+# Конфигурация веб-системы «Связь». Значения зафиксировать перед замерами (раздел 5.2, 6.3).
+# Любой параметр можно переопределить переменной окружения SVYAZ_<СЕКЦИЯ>_<КЛЮЧ>,
+# например SVYAZ_SERVER_PORT=9443.
+
+[server]
+host = "127.0.0.1"         # в режиме --lan задаётся выбранный интерфейс
+port = 8443
+public_url = ""            # заполняется запуском; адрес для пациента
+allowed_origins = []       # дополняется автоматически адресами запуска
+max_ws_message_bytes = 65536
+max_connections = 2000
+
+[rooms]
+max_rooms = 1000
+ttl_seconds = 3600
+warn_before_seconds = 300
+heartbeat_seconds = 5
+offline_after_seconds = 15
+reserve_seconds = 30
+join_failures_per_minute = 5
+
+[chat]
+max_text_bytes = 4000
+max_messages_per_session = 1000
+max_images_per_session = 20
+max_image_bytes = 5242880
+max_session_image_bytes = 20971520
+max_image_pixels = 40000000
+upload_chunk_bytes = 262144
+
+[face]
+max_update_hz = 12
+
+[speech]
+enabled = true
+engine = "faster-whisper"   # faster-whisper | disabled
+model = "small"
+language = "ru"
+device = "cpu"
+compute_type = "int8"
+cpu_threads = 4
+beam_size = 3
+workers = 1                 # число загруженных экземпляров Whisper; расширять по замерам
+end_silence_ms = 600
+max_segment_ms = 15000
+min_speech_ms = 120
+max_track_backlog_ms = 30000
+max_total_queue_bytes = 67108864
+vad_threshold_db = -42.0
+
+[anonymizer]
+enabled = true
+ollama_url = "http://127.0.0.1:11435"
+model = "qwen3:4b"
+timeout_seconds = 30
+temperature = 0.0
+
+[testing]
+# Тестовые источники (синтетическая камера, файл вместо микрофона) и массовый
+# выпуск сессий. Включается только запуском --demo и нагрузочным стендом.
+test_sources = false
+bulk_sessions = false
+allow_fake_engines = false

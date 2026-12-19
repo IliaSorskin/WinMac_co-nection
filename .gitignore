@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules
+certs/
+run/
+reports/load/*/
+!reports/load/.gitkeep
+web/vendor/
+models/*.task
+requirements.lock.txt
+loadtest/media/
