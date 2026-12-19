@@ -110,6 +110,20 @@ class Rooms(unittest.TestCase):
         self.assertEqual(e.exception.status, 503)
 
 
+class Certs(unittest.TestCase):
+    def test_long_hostname_fits_common_name(self):
+        import socket
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from svyaz import certs
+        with mock.patch.object(socket, "gethostname", return_value="Very-Long-MacBook-Pro-Of-Someone-With-A-Long-Name-12345.local"):
+            self.assertLessEqual(len(certs.ca_common_name()), 64)
+            with tempfile.TemporaryDirectory() as d:
+                certs.ensure_server_cert(Path(d), ["127.0.0.1"], ["localhost"])
+                self.assertTrue((Path(d) / "ca.crt").exists())
+
+
 class Events(unittest.TestCase):
     def test_cursor_and_idempotency(self):
         log = EventLog("r", 1)

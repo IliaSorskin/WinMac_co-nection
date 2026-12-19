@@ -160,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
         ip = choose_ip(args.ip)
         host = ip
         tls = True
-        key_p, crt_p = ensure_server_cert(CERT_DIR, [ip], [socket.gethostname()])
+        key_p, crt_p = ensure_server_cert(CERT_DIR, [ip], [h for h in [socket.gethostname()] if 0 < len(h) <= 253 and all(0 < len(x) <= 63 for x in h.split("."))])
         fp = fingerprint(CERT_DIR / "ca.crt").replace(":", "")[:16]
         marker = CERT_DIR / f".trusted-{fp}"
         if sys.platform == "darwin" and not marker.exists():

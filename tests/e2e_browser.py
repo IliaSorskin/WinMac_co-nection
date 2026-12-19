@@ -119,7 +119,8 @@ async def main():
             def chunk(t, d):
                 return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
             return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
-        path = "/tmp/test-image.png"
+        import tempfile
+        path = os.path.join(tempfile.gettempdir(), "svyaz-test-image.png")
         open(path, "wb").write(png(320, 200))
         async with p.expect_file_chooser() as fc:
             await p.get_by_role("button", name="Изображение…").click()

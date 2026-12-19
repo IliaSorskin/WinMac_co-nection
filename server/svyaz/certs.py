@@ -31,13 +31,19 @@ def fingerprint(cert_path: Path) -> str:
     return ":".join(fp[i:i + 2] for i in range(0, len(fp), 2))
 
 
+def ca_common_name() -> str:
+    """Имя ЦС с именем компьютера, не длиннее 64 символов (предел X.509 для CN)."""
+    host = socket.gethostname().split(".")[0][:40] or "host"
+    return f"Svyaz Local CA ({host})"[:64]
+
+
 def ensure_ca(d: Path) -> tuple[Path, Path]:
     d.mkdir(parents=True, exist_ok=True)
     key_p, crt_p = d / "ca.key", d / "ca.crt"
     if key_p.exists() and crt_p.exists():
         return key_p, crt_p
     key = ec.generate_private_key(ec.SECP256R1())
-    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, f"Svyaz Local CA ({socket.gethostname()})"),
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, ca_common_name()),
                       x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Svyaz test stand")])
     now = dt.datetime.now(dt.timezone.utc)
     cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
