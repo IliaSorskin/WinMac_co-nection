@@ -137,7 +137,11 @@ async def main():
         check("пациент видит запрос согласия", True)
         await p.get_by_role("button", name="Разрешить").click()
         await d.get_by_text("Идёт транскрибация обеих дорожек").wait_for(timeout=5000)
-        check("после согласия обе стороны видят индикатор", await p.locator(".rec").count() >= 1)
+        try:
+            await p.locator(".rec").first.wait_for(timeout=5000)
+            check("после согласия обе стороны видят индикатор", True)
+        except Exception as e:
+            check("после согласия обе стороны видят индикатор", False, str(e)[:120])
         try:
             await d.locator(".seg .seg-text").first.wait_for(timeout=20000)
             txt = await d.locator(".seg .seg-text").first.inner_text()
