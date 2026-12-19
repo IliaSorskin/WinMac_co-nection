@@ -840,7 +840,10 @@ def create_app(cfg: Config, *, asr=None, anonymizer=None, tls: bool = False) -> 
         finally:
             await state.shutdown()
 
-    app = Starlette(routes=routes, lifespan=lifespan, max_body_size=2 << 20)
+    try:
+        app = Starlette(routes=routes, lifespan=lifespan, max_body_size=2 << 20)
+    except TypeError:  # старые версии Starlette без ограничения тела запроса
+        app = Starlette(routes=routes, lifespan=lifespan)
     app.state.svyaz = state
     return SecurityApp(app, state)
 
